@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+    <linearGradient id="glow3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E63946"/>
+      <stop offset="100%" style="stop-color:#FF6B6B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="90" fill="url(#bg3)" stroke="#E63946" stroke-width="2.5" opacity="0.95"/>
+  <!-- Microphone body -->
+  <rect x="88" y="52" width="24" height="42" rx="12" fill="none" stroke="url(#glow3)" stroke-width="3"/>
+  <!-- Mic grille lines -->
+  <line x1="92" y1="62" x2="108" y2="62" stroke="#FF6B6B" stroke-width="1.5" opacity="0.5"/>
+  <line x1="92" y1="69" x2="108" y2="69" stroke="#FF6B6B" stroke-width="1.5" opacity="0.5"/>
+  <line x1="92" y1="76" x2="108" y2="76" stroke="#FF6B6B" stroke-width="1.5" opacity="0.5"/>
+  <line x1="92" y1="83" x2="108" y2="83" stroke="#FF6B6B" stroke-width="1.5" opacity="0.5"/>
+  <!-- Mic arc -->
+  <path d="M 78 82 C 78 105 122 105 122 82" fill="none" stroke="url(#glow3)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Mic stand -->
+  <line x1="100" y1="105" x2="100" y2="118" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="88" y1="118" x2="112" y2="118" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Film frame (right side, smaller) -->
+  <g transform="translate(125, 105)" opacity="0.7">
+    <rect x="0" y="0" width="28" height="22" rx="2" fill="none" stroke="#0EA5E9" stroke-width="2"/>
+    <!-- Film perforations -->
+    <rect x="-3" y="3" width="4" height="3" rx="0.5" fill="#0EA5E9" opacity="0.5"/>
+    <rect x="-3" y="9" width="4" height="3" rx="0.5" fill="#0EA5E9" opacity="0.5"/>
+    <rect x="-3" y="15" width="4" height="3" rx="0.5" fill="#0EA5E9" opacity="0.5"/>
+    <rect x="27" y="3" width="4" height="3" rx="0.5" fill="#0EA5E9" opacity="0.5"/>
+    <rect x="27" y="9" width="4" height="3" rx="0.5" fill="#0EA5E9" opacity="0.5"/>
+    <rect x="27" y="15" width="4" height="3" rx="0.5" fill="#0EA5E9" opacity="0.5"/>
+    <!-- Play triangle -->
+    <polygon points="10,5 10,17 22,11" fill="#0EA5E9" opacity="0.6"/>
+  </g>
+  <!-- Sound waves -->
+  <path d="M 128 68 C 133 63, 133 77, 128 72" fill="none" stroke="#0EA5E9" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+  <path d="M 134 62 C 141 55, 141 85, 134 78" fill="none" stroke="#0EA5E9" stroke-width="1.5" opacity="0.35" stroke-linecap="round"/>
+</svg>

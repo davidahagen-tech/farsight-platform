@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+    <linearGradient id="glow1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E63946"/>
+      <stop offset="100%" style="stop-color:#FF6B6B"/>
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="90" fill="url(#bg1)" stroke="#E63946" stroke-width="2.5" opacity="0.95"/>
+  <!-- Outer ring glow -->
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#E63946" stroke-width="1" opacity="0.3"/>
+  <!-- Target rings -->
+  <circle cx="100" cy="100" r="48" fill="none" stroke="url(#glow1)" stroke-width="3" opacity="0.9"/>
+  <circle cx="100" cy="100" r="32" fill="none" stroke="url(#glow1)" stroke-width="2.5" opacity="0.7"/>
+  <circle cx="100" cy="100" r="16" fill="none" stroke="url(#glow1)" stroke-width="2" opacity="0.5"/>
+  <!-- Bullseye -->
+  <circle cx="100" cy="100" r="6" fill="#E63946"/>
+  <!-- Crosshair lines -->
+  <line x1="100" y1="42" x2="100" y2="80" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="100" y1="120" x2="100" y2="158" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="42" y1="100" x2="80" y2="100" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="120" y1="100" x2="158" y2="100" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Corner accents -->
+  <path d="M 55 55 L 55 65" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 55 55 L 65 55" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 145 55 L 145 65" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 145 55 L 135 55" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 55 145 L 55 135" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 55 145 L 65 145" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 145 145 L 145 135" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 145 145 L 135 145" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+</svg>

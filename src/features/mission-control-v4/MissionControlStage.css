@@ -1,0 +1,784 @@
+/* MissionControlStage.css — Stage 1 */
+/* Pixel-measured coordinates. aspect-ratio: 2000/1015. FG via mix-blend-mode:screen. */
+
+/* ── Root ────────────────────────────────────────────────────────────────────
+   flex: 1 + min-height: 0 — critical for proper containment inside the
+   page flex column. Without min-height: 0, a flex child will grow to fit
+   its content even when its parent has a fixed height, breaking the
+   "fixed hardware" layout contract.
+
+   overflow: hidden prevents any child from causing page scroll.          */
+.mcv4-root {
+  flex: 1;
+  min-height: 0;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(162,246,255,0.06), transparent 26%),
+    radial-gradient(circle at 50% 62%, rgba(255,255,255,0.015), transparent 38%),
+    linear-gradient(180deg, #040810 0%, #02040a 55%, #010207 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 0 16px;
+  margin: -42px 0 0 0;
+}
+
+/* ── Stage ──────────────────────────────────────────────────────────────────
+   aspect-ratio + overflow:hidden: the stage is a self-contained rectangle.
+   All monitors, drawers, and desk zones are position:absolute inside it.
+   Nothing inside can push the page height. */
+.mcv4-stage {
+  position: relative;
+  width: min(calc(100vw - 32px), 1800px);
+  aspect-ratio: 2000 / 1015;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+/* ── Layer images ───────────────────────────────────────────────────────────── */
+.mcv4-bg,
+.mcv4-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.mcv4-bg {
+  z-index: 1;
+}
+
+.mcv4-fg {
+  z-index: 20;
+  mix-blend-mode: screen;
+  transition: opacity 0.32s ease;
+}
+
+/* ── Atmosphere ─────────────────────────────────────────────────────────────── */
+.mcv4-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(162,246,255,0.04), transparent 28%),
+    linear-gradient(180deg, rgba(255,255,255,0.015), transparent 18%);
+}
+
+/* ── Zoom strip ─────────────────────────────────────────────────────────────── */
+.mcv4-zoom-strip {
+  position: absolute;
+  top: 6.9%;
+  left: 78.4%;
+  transform: translateX(-50%);
+  z-index: 30;
+
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+
+  background: rgba(2,5,11,0.88);
+  border: 1px solid rgba(162,246,255,0.14);
+  backdrop-filter: blur(10px);
+
+  white-space: nowrap;
+  width: auto;
+  max-width: fit-content;
+}
+
+.mcv4-zoom-btn {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(162,246,255,0.38);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  line-height: 1.6;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  min-width: 34px;
+  text-align: center;
+}
+
+.mcv4-zoom-btn:hover {
+  color: rgba(162,246,255,0.8);
+  background: rgba(162,246,255,0.06);
+}
+
+.mcv4-zoom-btn.is-active {
+  color: rgba(162,246,255,1);
+  background: rgba(162,246,255,0.12);
+  border-color: rgba(162,246,255,0.28);
+}
+
+/* ── Monitors ───────────────────────────────────────────────────────────────────
+   position:absolute — cannot push page height.
+   overflow:hidden — all monitor content is clipped to the monitor bounds.
+   Internal scroll happens via .mcv4-scroll inside each screen component.  */
+.mcv4-monitor {
+  position: absolute;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 3px;
+  transition:
+    left 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    top 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    width 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    height 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    opacity 0.28s ease,
+    border-radius 0.38s ease;
+}
+
+/* Default positions — pixel-measured from 2000×1015 source */
+.mcv4-left-monitor {
+  left: 9.15%;
+  top: 18.0%;
+  width: 26.80%;
+  height: 34.27%;
+}
+
+.mcv4-center-monitor {
+  left: 36.80%;
+  top: 17.9%;
+  width: 26.75%;
+  height: 34.38%;
+}
+
+.mcv4-right-monitor {
+  left: 64.35%;
+  top: 18.0%;
+  width: 26.40%;
+  height: 34.27%;
+}
+
+/* ── Monitor inner ──────────────────────────────────────────────────────────────
+   position:absolute inset:0 — fills monitor exactly.
+   overflow:hidden — clips screen content to monitor boundary.
+   Screen components use .mcv4-scroll (flex:1, min-height:0, overflow-y:auto)
+   for internal scrolling — content never escapes the monitor frame.       */
+.mcv4-monitor-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Desk zones ─────────────────────────────────────────────────────────────────
+   position:absolute — cannot push page height.                            */
+.mcv4-desk-zone {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  overflow: hidden;
+  transition: opacity 0.28s ease;
+}
+
+.mcv4-desk-left {
+  left: 5.86%;
+  top: 70.45%;
+  width: 20.51%;
+  height: 8.90%;
+}
+
+.mcv4-desk-center {
+  left: 39.16%;
+  top: 70.13%;
+  width: 21.68%;
+  height: 9.11%;
+  justify-content: center;
+}
+
+.mcv4-desk-right {
+  left: 73.14%;
+  top: 70.45%;
+  width: 16.50%;
+  height: 8.90%;
+  justify-content: flex-end;
+}
+
+/* ── Status bar ─────────────────────────────────────────────────────────────── */
+.mcv4-status-bar {
+  position: absolute;
+  left: 34%;
+  right: 34%;
+  bottom: 1.4%;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(2,5,10,0.82);
+  border: 1px solid rgba(162,246,255,0.07);
+  font-size: 9px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: rgba(162,246,255,0.4);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.mcv4-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4ade80;
+  box-shadow: 0 0 7px rgba(74,222,128,0.75);
+  flex-shrink: 0;
+}
+
+/* ── Shared panel system ────────────────────────────────────────────────────────
+   All screen panels: height:100% fills the monitor-inner container.
+   overflow:hidden prevents any panel content from escaping the monitor.
+   Scrollable content uses .mcv4-scroll which has flex:1 + min-height:0.  */
+.mcv4-panel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 9px;
+  background: linear-gradient(180deg, rgba(3,7,13,0.94), rgba(4,9,17,0.9));
+  color: #ecf5f7;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.mcv4-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(162,246,255,0.08);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(162,246,255,0.5);
+  flex-shrink: 0;
+}
+
+.mcv4-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(162,246,255,0.16);
+  background: rgba(162,246,255,0.05);
+  color: rgba(162,246,255,0.8);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.mcv4-pill-live {
+  background: rgba(74,222,128,0.09);
+  border-color: rgba(74,222,128,0.28);
+  color: rgba(74,222,128,0.9);
+}
+
+/* Internal scroll zone — used inside all monitor screens.
+   flex:1 + min-height:0 is the required pair for flex-child scrolling.   */
+.mcv4-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(162,246,255,0.1) transparent;
+}
+
+.mcv4-scroll::-webkit-scrollbar { width: 3px; }
+.mcv4-scroll::-webkit-scrollbar-track { background: transparent; }
+.mcv4-scroll::-webkit-scrollbar-thumb {
+  background: rgba(162,246,255,0.12);
+  border-radius: 999px;
+}
+
+.mcv4-kicker {
+  display: block;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(162,246,255,0.42);
+  margin-bottom: 2px;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────────── */
+.mcv4-soft-btn {
+  border: 1px solid rgba(162,246,255,0.12);
+  background: rgba(162,246,255,0.04);
+  color: rgba(162,246,255,0.78);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.14s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.mcv4-soft-btn:hover { background: rgba(162,246,255,0.09); border-color: rgba(162,246,255,0.24); }
+.mcv4-soft-btn:disabled { opacity: 0.3; cursor: default; }
+
+.mcv4-primary-btn {
+  border: 0;
+  background: rgba(162,246,255,0.88);
+  color: #020810;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: background 0.14s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.mcv4-primary-btn:hover { background: rgba(162,246,255,1); }
+.mcv4-primary-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* ── Desk buttons ───────────────────────────────────────────────────────────── */
+.mcv4-desk-btn {
+  border: 1px solid rgba(162,246,255,0.1);
+  background: rgba(162,246,255,0.035);
+  color: rgba(162,246,255,0.65);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.14s;
+  white-space: nowrap;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.mcv4-desk-btn:hover { background: rgba(162,246,255,0.08); border-color: rgba(162,246,255,0.22); color: rgba(162,246,255,0.9); }
+.mcv4-desk-btn:disabled { opacity: 0.25; cursor: default; }
+
+.mcv4-desk-btn-primary {
+  background: rgba(162,246,255,0.11);
+  border-color: rgba(162,246,255,0.26);
+  color: rgba(162,246,255,1);
+}
+
+/* ── Zoom vignette ──────────────────────────────────────────────────────────── */
+.mcv4-zoom-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  background: rgba(2, 4, 10, 0.72);
+  transition: opacity 0.35s ease;
+}
+
+/* ── Active monitor shell ───────────────────────────────────────────────────── */
+.mcv4-monitor-active {
+  box-shadow:
+    inset 0 0 0 1px rgba(162, 246, 255, 0.38),
+    inset 0 0 0 3px rgba(12, 18, 28, 0.95),
+    inset 0 0 0 5px rgba(55, 65, 78, 0.55),
+    0 0 0 1px rgba(38, 50, 64, 0.7),
+    0 0 28px rgba(162, 246, 255, 0.11),
+    0 0 70px rgba(162, 246, 255, 0.04);
+  border-radius: 5px !important;
+}
+
+.mcv4-monitor-active::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 28%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.052) 0%, rgba(255,255,255,0.018) 45%, transparent 100%);
+  pointer-events: none;
+  z-index: 28;
+  border-radius: 4px 4px 0 0;
+  mix-blend-mode: screen;
+}
+
+/* ── Blaze mode segmented control ───────────────────────────────────────────── */
+.mcv4-mode-seg {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  background: rgba(162,246,255,0.05);
+  border: 1px solid rgba(162,246,255,0.1);
+  border-radius: 5px;
+  padding: 1px;
+}
+
+.mcv4-mode-btn {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: rgba(162,246,255,0.38);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  font-family: inherit;
+  line-height: 1.6;
+  position: relative;
+}
+
+.mcv4-mode-btn:hover { color: rgba(162,246,255,0.75); background: rgba(162,246,255,0.06); }
+.mcv4-mode-btn.is-active { background: rgba(162,246,255,0.14); color: rgba(162,246,255,1); }
+.mcv4-mode-btn-live.is-active { background: rgba(74,222,128,0.12); color: rgba(74,222,128,0.95); }
+
+/* ── Mode tooltip ───────────────────────────────────────────────────────────── */
+.mcv4-mode-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: rgba(2,6,14,0.94);
+  border: 1px solid rgba(162,246,255,0.16);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 8px;
+  color: rgba(162,246,255,0.75);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 50;
+  animation: mcv4TooltipFade 0.18s ease forwards;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes mcv4TooltipFade {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Live status ────────────────────────────────────────────────────────────── */
+.mcv4-live-dot {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: #4ade80; box-shadow: 0 0 7px rgba(74,222,128,0.8);
+  flex-shrink: 0; animation: mcv4LivePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes mcv4LivePulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 7px rgba(74,222,128,0.8); }
+  50%       { opacity: 0.55; box-shadow: 0 0 14px rgba(74,222,128,0.4); }
+}
+
+.mcv4-live-idle-dot {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: rgba(162,246,255,0.3); flex-shrink: 0;
+}
+
+/* ── Animations ─────────────────────────────────────────────────────────────── */
+.mcv4-opp-fade { animation: mcv4OppFade 0.28s ease forwards; }
+
+@keyframes mcv4OppFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.mcv4-update-fade { animation: mcv4UpdateFade 0.22s ease forwards; }
+
+@keyframes mcv4UpdateFade {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+
+/* ── Navigation buttons ─────────────────────────────────────────────────────── */
+.mcv4-nav-btn {
+  border: 1px solid rgba(162,246,255,0.1);
+  background: rgba(162,246,255,0.04);
+  color: rgba(162,246,255,0.55);
+  border-radius: 5px; padding: 3px 8px; font-size: 9px; font-weight: 700;
+  cursor: pointer; transition: all 0.14s; font-family: inherit; line-height: 1.5; flex-shrink: 0;
+}
+
+.mcv4-nav-btn:hover { background: rgba(162,246,255,0.09); border-color: rgba(162,246,255,0.22); color: rgba(162,246,255,0.9); }
+.mcv4-nav-btn:disabled { opacity: 0.18; cursor: default; pointer-events: none; }
+
+/* ── Decision chips ─────────────────────────────────────────────────────────── */
+.mcv4-decision-chip {
+  position: relative;
+  padding: 4px 8px; border-radius: 6px;
+  border: 1px solid rgba(162,246,255,0.12); background: rgba(162,246,255,0.03);
+  color: rgba(162,246,255,0.55); font-size: 8px; font-weight: 600; letter-spacing: 0.03em;
+  cursor: pointer; transition: all 0.14s ease; font-family: inherit; white-space: nowrap;
+  display: flex; align-items: center; gap: 5px;
+}
+
+.mcv4-decision-chip:hover { background: rgba(162,246,255,0.07); border-color: rgba(162,246,255,0.22); color: rgba(162,246,255,0.85); }
+.mcv4-decision-chip.is-temp { background: rgba(162,246,255,0.14); border-color: rgba(162,246,255,0.42); color: rgba(236,245,247,1); font-weight: 700; }
+.mcv4-decision-chip.is-saved { background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.28); color: rgba(74,222,128,0.85); font-weight: 700; cursor: default; }
+
+.mcv4-chip-rec { display: inline-block; width: 5px; height: 5px; border-radius: 999px; background: rgba(162,246,255,0.8); box-shadow: 0 0 4px rgba(162,246,255,0.6); flex-shrink: 0; }
+.mcv4-chip-score { font-size: 7px; font-weight: 800; color: rgba(162,246,255,0.65); margin-left: auto; flex-shrink: 0; }
+
+/* ── Stat panel ─────────────────────────────────────────────────────────────── */
+.mcv4-stat-panel { margin-top: 5px; padding: 6px 8px; background: rgba(162,246,255,0.04); border: 1px solid rgba(162,246,255,0.14); border-radius: 7px; animation: mcv4OppFade 0.18s ease forwards; }
+.mcv4-stat-bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.mcv4-stat-bar-label { font-size: 7px; color: rgba(162,246,255,0.45); width: 68px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.07em; }
+.mcv4-stat-bar-track { flex: 1; height: 3px; background: rgba(162,246,255,0.08); border-radius: 999px; overflow: hidden; }
+.mcv4-stat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+.mcv4-stat-bar-val { font-size: 8px; font-weight: 700; color: rgba(236,245,247,0.8); width: 28px; text-align: right; flex-shrink: 0; }
+.mcv4-stat-reason { font-size: 7px; color: rgba(162,246,255,0.5); line-height: 1.45; margin-top: 4px; font-style: italic; }
+
+/* ── Progress dots ──────────────────────────────────────────────────────────── */
+.mcv4-progress-dots { display: flex; align-items: center; gap: 4px; }
+.mcv4-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(162,246,255,0.12); transition: all 0.28s ease; flex-shrink: 0; }
+.mcv4-dot.is-done { background: rgba(74,222,128,0.75); box-shadow: 0 0 5px rgba(74,222,128,0.4); }
+.mcv4-dot.is-active { background: rgba(162,246,255,0.65); box-shadow: 0 0 5px rgba(162,246,255,0.4); width: 10px; }
+
+/* ── Save to packet ─────────────────────────────────────────────────────────── */
+.mcv4-save-packet-btn {
+  width: 100%; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid rgba(162,246,255,0.3); background: rgba(162,246,255,0.1);
+  color: rgba(162,246,255,1); font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+  cursor: pointer; transition: all 0.15s ease; font-family: inherit; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+
+.mcv4-save-packet-btn:hover { background: rgba(162,246,255,0.18); border-color: rgba(162,246,255,0.5); box-shadow: 0 0 12px rgba(162,246,255,0.12); }
+
+/* ── Confirmation flash ─────────────────────────────────────────────────────── */
+.mcv4-confirm-flash {
+  display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 5px;
+  background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.28);
+  font-size: 8px; font-weight: 700; color: rgba(74,222,128,0.9);
+  animation: mcv4ConfirmPulse 0.3s ease forwards;
+}
+
+@keyframes mcv4ConfirmPulse {
+  0%   { opacity: 0; transform: translateY(-3px); }
+  40%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Loading shimmer ────────────────────────────────────────────────────────── */
+.mcv4-stats-loading {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(162,246,255,0.06) 25%, rgba(162,246,255,0.14) 50%, rgba(162,246,255,0.06) 75%);
+  background-size: 200% 100%; animation: mcv4Shimmer 1.4s infinite;
+}
+
+@keyframes mcv4Shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Misc ───────────────────────────────────────────────────────────────────── */
+.mcv4-packet-complete { padding: 8px; border: 1px solid rgba(74,222,128,0.22); background: rgba(74,222,128,0.05); border-radius: 7px; text-align: center; }
+
+.mcv4-change-link { font-size: 7px; color: rgba(162,246,255,0.4); cursor: pointer; border: none; background: none; padding: 0; font-family: inherit; text-decoration: underline; text-underline-offset: 2px; transition: color 0.12s; }
+.mcv4-change-link:hover { color: rgba(162,246,255,0.75); }
+
+.mcv4-current-task { padding: 6px 8px; background: rgba(162,246,255,0.04); border: 1px solid rgba(162,246,255,0.1); border-left: 2px solid rgba(162,246,255,0.5); border-radius: 0 6px 6px 0; animation: mcv4UpdateFade 0.22s ease forwards; }
+
+/* ── Decision slot ──────────────────────────────────────────────────────────── */
+.mcv4-decision-slot { padding: 4px 6px; border-radius: 5px; border: 1px solid rgba(162,246,255,0.07); background: rgba(255,255,255,0.015); }
+.mcv4-decision-slot.is-filled { border-color: rgba(162,246,255,0.2); background: rgba(162,246,255,0.07); animation: mcv4UpdateFade 0.22s ease forwards; }
+
+/* ── Gated actions ──────────────────────────────────────────────────────────── */
+.mcv4-gated-action {
+  border: 1px solid rgba(162,246,255,0.1); background: rgba(162,246,255,0.04); color: rgba(162,246,255,0.55);
+  border-radius: 6px; padding: 5px 8px; font-size: 8px; font-weight: 700; letter-spacing: 0.05em;
+  cursor: default; font-family: inherit; display: flex; align-items: center; gap: 5px;
+  width: 100%; opacity: 0.28; transition: all 0.25s ease; pointer-events: none;
+}
+
+.mcv4-gated-action.is-unlocked { opacity: 1; cursor: pointer; pointer-events: auto; background: rgba(162,246,255,0.06); border-color: rgba(162,246,255,0.2); color: rgba(162,246,255,0.9); }
+.mcv4-gated-action.is-unlocked:hover { background: rgba(162,246,255,0.11); border-color: rgba(162,246,255,0.32); color: rgba(162,246,255,1); }
+.mcv4-gated-action.is-primary { background: rgba(162,246,255,0.88); color: #020810; border-color: transparent; }
+.mcv4-gated-action.is-primary:hover { background: rgba(162,246,255,1); }
+
+/* ── Brief rows ─────────────────────────────────────────────────────────────── */
+.mcv4-brief-row { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(162,246,255,0.05); }
+.mcv4-brief-row:last-child { border-bottom: none; }
+.mcv4-brief-label { font-size: 7px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(162,246,255,0.38); flex-shrink: 0; width: 72px; }
+.mcv4-brief-value { font-size: 8px; font-weight: 600; color: rgba(236,245,247,0.85); flex: 1; line-height: 1.35; }
+.mcv4-brief-value.is-empty { color: rgba(162,246,255,0.2); font-weight: 400; }
+
+.mcv4-deliverable { display: flex; align-items: center; gap: 5px; padding: 2px 0; font-size: 8px; color: rgba(162,246,255,0.4); transition: color 0.25s ease; }
+.mcv4-deliverable.is-ready { color: rgba(74,222,128,0.8); }
+
+/* ── Zoom tooltip ───────────────────────────────────────────────────────────── */
+.mcv4-zoom-tooltip {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  background: rgba(2,5,14,0.96); border: 1px solid rgba(162,246,255,0.18); border-radius: 7px;
+  padding: 6px 13px; font-size: 10px; color: rgba(162,246,255,0.88); pointer-events: none;
+  z-index: 40; white-space: nowrap; letter-spacing: 0.02em; line-height: 1.5;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif; animation: mcv4OppFade 0.14s ease forwards;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+}
+.mcv4-zoom-tooltip {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  background: rgba(2,5,14,0.96); border: 1px solid rgba(162,246,255,0.18); border-radius: 7px;
+  padding: 6px 13px; font-size: 10px; color: rgba(162,246,255,0.88); pointer-events: none;
+  z-index: 40; white-space: nowrap; letter-spacing: 0.02em; line-height: 1.5;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif; animation: mcv4OppFade 0.14s ease forwards;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+}
+
+/* ── Holographic desk prompts ─────────────────────────────────────────────── */
+.mcv4-desk-zone {
+  isolation: isolate;
+}
+
+.mcv4-holo-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 12%;
+  text-transform: uppercase;
+  user-select: none;
+  opacity: 0.92;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.mcv4-holo-prompt::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 10%;
+  height: 34%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(162, 246, 255, 0.12) 0%,
+    rgba(162, 246, 255, 0.05) 32%,
+    rgba(162, 246, 255, 0.015) 56%,
+    transparent 78%
+  );
+  filter: blur(10px);
+  opacity: 0.7;
+}
+
+.mcv4-holo-prompt--left {
+  align-items: flex-start;
+  padding-left: 12%;
+  transform: perspective(900px) rotateX(63deg) rotateZ(-8deg);
+  transform-origin: left bottom;
+}
+
+.mcv4-holo-prompt--center {
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6%;
+  transform: perspective(900px) rotateX(67deg);
+  transform-origin: center bottom;
+}
+
+.mcv4-holo-prompt--right {
+  align-items: flex-end;
+  padding-right: 12%;
+  transform: perspective(900px) rotateX(63deg) rotateZ(8deg);
+  transform-origin: right bottom;
+}
+
+.mcv4-holo-main {
+  position: relative;
+  z-index: 1;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  color: rgba(233, 251, 255, 0.95);
+  text-shadow:
+    0 0 4px rgba(255,255,255,0.75),
+    0 0 10px rgba(162,246,255,0.72),
+    0 0 22px rgba(162,246,255,0.40),
+    0 0 38px rgba(85,225,255,0.18);
+  filter: saturate(1.08);
+  animation: mcv4HoloPulse 2.8s ease-in-out infinite;
+}
+
+.mcv4-holo-meta {
+  position: relative;
+  z-index: 1;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  color: rgba(150, 234, 255, 0.72);
+  text-shadow:
+    0 0 6px rgba(162,246,255,0.35),
+    0 0 18px rgba(85,225,255,0.14);
+  animation: mcv4HoloMetaPulse 2.8s ease-in-out infinite;
+}
+
+.mcv4-holo-prompt.is-active .mcv4-holo-main {
+  color: rgba(245, 254, 255, 1);
+  text-shadow:
+    0 0 6px rgba(255,255,255,0.95),
+    0 0 14px rgba(162,246,255,0.9),
+    0 0 28px rgba(162,246,255,0.55),
+    0 0 46px rgba(85,225,255,0.28);
+}
+
+.mcv4-holo-prompt.is-active .mcv4-holo-meta {
+  color: rgba(184, 244, 255, 0.92);
+}
+
+.mcv4-desk-zone:hover .mcv4-holo-prompt {
+  opacity: 1;
+  filter: brightness(1.08);
+}
+
+.mcv4-desk-zone:hover .mcv4-holo-main {
+  text-shadow:
+    0 0 6px rgba(255,255,255,0.92),
+    0 0 16px rgba(162,246,255,0.92),
+    0 0 30px rgba(162,246,255,0.52),
+    0 0 50px rgba(85,225,255,0.26);
+}
+
+@keyframes mcv4HoloPulse {
+  0%, 100% {
+    opacity: 0.92;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes mcv4HoloMetaPulse {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}

@@ -1,0 +1,2 @@
+[functions.blaze-chat]
+verify_jwt = false
